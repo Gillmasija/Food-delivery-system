@@ -1,0 +1,14 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import useCart from '../hooks/useCart'
+import { restaurants } from '../data/restaurantData'
+
+const deliveryFeeFor = (subtotal) => subtotal >= 2000 ? 0 : 180
+const formatPrice = (amount) => `KSh ${amount.toLocaleString()}`
+
+export default function Cart() {
+  const { items, subtotal, updateQuantity, removeItem } = useCart()
+  const delivery = deliveryFeeFor(subtotal)
+  if (!items.length) return <section className="container page-wrap"><div className="page-intro"><span className="eyebrow">Your bag</span><h1>Your cart</h1></div><div className="empty-state"><span className="empty-icon"><ShoppingBag /></span><h2>Your next great meal starts here</h2><p>Your cart is waiting for something delicious.</p><Link className="btn btn-primary" to="/restaurants">Explore restaurants <ArrowRight size={17} /></Link></div></section>
+  return <section className="container page-wrap"><div className="page-intro"><span className="eyebrow">A very good choice</span><h1>Your cart <span className="cart-heading-count">({items.reduce((sum, item) => sum + item.quantity, 0)} items)</span></h1><p>Review your order before checking out.</p></div><div className="cart-layout"><div className="cart-items panel">{items.map((item) => { const restaurant = restaurants.find((entry) => entry.id === item.restaurantId); return <article className="cart-item" key={item.id}><img src={item.image} alt={item.name} /><div className="cart-item-details"><h3>{item.name}</h3><span>{restaurant?.name || 'FoodExpress'}</span><strong>{formatPrice(item.price)}</strong><div className="quantity-control"><button aria-label={`Decrease ${item.name} quantity`} onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus size={15} /></button><span>{item.quantity}</span><button aria-label={`Increase ${item.name} quantity`} onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus size={15} /></button></div></div><div className="cart-item-end"><strong>{formatPrice(item.price * item.quantity)}</strong><button className="remove-item" onClick={() => removeItem(item.id)} aria-label={`Remove ${item.name}`}><Trash2 size={17} /></button></div></article> })}</div><aside className="summary-card panel"><h2>Order summary</h2><div className="summary-line"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div><div className="summary-line"><span>Delivery fee</span><strong>{delivery === 0 ? 'Free' : formatPrice(delivery)}</strong></div>{delivery > 0 && <p className="free-delivery-note">Add {formatPrice(2000 - subtotal)} more for free delivery.</p>}<div className="summary-total"><span>Total</span><strong>{formatPrice(subtotal + delivery)}</strong></div><Link className="btn btn-primary checkout-link" to="/checkout">Continue to checkout <ArrowRight size={17} /></Link><p className="secure-note">Secure checkout · M-Pesa or cash on delivery</p></aside></div></section>
+}
